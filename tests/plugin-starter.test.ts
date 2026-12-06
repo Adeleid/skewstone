@@ -24,6 +24,24 @@ describe('scaffoldPlugin', () => {
     expect(prepared.manifest.blocks[0]).toMatchObject({ type: 'Note', heading: 'Fundraising', category: 'Text' })
   })
 
+  it('uses the appropriate article in the default description', () => {
+    for (const [id, expected] of [
+      ['acme-note', 'An acme note'],
+      ['example-note', 'An example note'],
+      ['image-note', 'An image note'],
+      ['orange-note', 'An orange note'],
+      ['update-note', 'An update note'],
+      ['basic-note', 'A basic note'],
+    ] as const) {
+      const manifest = JSON.parse(scaffoldPlugin({ id })['plugin.json']!)
+      expect(manifest.blocks[0].agent.describe).toBe(`${expected} section with a heading and a short text.`)
+    }
+    const custom = JSON.parse(scaffoldPlugin({ id: 'basic-note', label: 'Image', description: 'Custom description' })['plugin.json']!)
+    expect(custom.blocks[0].agent.describe).toBe('Custom description')
+    const labelled = JSON.parse(scaffoldPlugin({ id: 'basic-note', label: 'Image' })['plugin.json']!)
+    expect(labelled.blocks[0].agent.describe).toBe('An image section with a heading and a short text.')
+  })
+
   it('refuses bad input and pins a range for this core minor', () => {
     expect(scaffoldProblems({ id: 'Bad Id' }).length).toBeGreaterThan(0)
     expect(scaffoldProblems({ id: 'ok-id', category: 'Nope' as never }).length).toBeGreaterThan(0)
